@@ -1,0 +1,170 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/receipts-pub/verify/blob/main/docs/receipt.schema.json",
+  "title": "A receipt from receipts.pub",
+  "description": "What https://receipts.pub/r/{id}.json returns. A schema can't check a signature, compare fields or notice a name that stands in an object twice: docs/format.md has those rules.",
+  "type": "object",
+  "required": ["payload", "signature", "key_id"],
+  "additionalProperties": false,
+  "properties": {
+    "payload": { "$ref": "#/$defs/payload" },
+    "signature": { "description": "Ed25519 over the canonical JSON of payload, as Base64.", "type": "string", "pattern": "^[A-Za-z0-9+/]{86}==$" },
+    "key_id": { "$ref": "#/$defs/keyId" },
+    "status": { "$ref": "#/$defs/status" }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[0-9A-HJKMNP-TV-Z]{10}$" },
+    "keyId": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,60}$" },
+    "hash": { "description": "SHA-256, in lowercase hexadecimal.", "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "amount": { "description": "A whole number in the smallest unit of the currency, as text. JPY and COUNT have no smaller unit.", "type": "string", "pattern": "^(0|-?[1-9][0-9]{0,26})$" },
+    "text": { "type": "string", "minLength": 1, "maxLength": 2000 },
+    "day": { "type": "string", "format": "date", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+    "moment": { "description": "Always in UTC.", "type": "string", "format": "date-time", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{1,3})?Z$" },
+    "domain": { "type": "string", "format": "hostname", "maxLength": 253 },
+    "twoLanguages": {
+      "type": "object",
+      "required": ["en", "de"],
+      "additionalProperties": false,
+      "properties": { "en": { "$ref": "#/$defs/text" }, "de": { "$ref": "#/$defs/text" } }
+    },
+    "disclosure": {
+      "description": "The figure, as far as the issuer shows it.",
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["mode", "value"],
+          "additionalProperties": false,
+          "properties": { "mode": { "const": "exact" }, "value": { "$ref": "#/$defs/amount" } }
+        },
+        {
+          "type": "object",
+          "required": ["mode", "value", "step"],
+          "additionalProperties": false,
+          "properties": { "mode": { "const": "rounded" }, "value": { "$ref": "#/$defs/amount" }, "step": { "type": "string", "pattern": "^10{0,26}$" } }
+        },
+        {
+          "type": "object",
+          "required": ["mode", "min"],
+          "additionalProperties": false,
+          "properties": { "mode": { "const": "threshold" }, "min": { "$ref": "#/$defs/amount" } }
+        },
+        {
+          "type": "object",
+          "required": ["mode", "min", "max"],
+          "additionalProperties": false,
+          "properties": { "mode": { "const": "range" }, "min": { "$ref": "#/$defs/amount" }, "max": { "$ref": "#/$defs/amount" } }
+        }
+      ]
+    },
+    "definition": {
+      "description": "What exactly was counted.",
+      "type": "object",
+      "required": ["id", "version", "custom", "name", "description", "formula", "inclusions", "exclusions", "scope", "fx", "period", "limitations"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+        "version": { "type": "integer", "minimum": 1 },
+        "custom": { "description": "true: the issuer wrote this definition.", "type": "boolean" },
+        "name": { "$ref": "#/$defs/twoLanguages" },
+        "description": { "$ref": "#/$defs/twoLanguages" },
+        "formula": { "$ref": "#/$defs/twoLanguages" },
+        "inclusions": { "$ref": "#/$defs/twoLanguages" },
+        "exclusions": { "$ref": "#/$defs/twoLanguages" },
+        "scope": { "$ref": "#/$defs/twoLanguages" },
+        "fx": { "$ref": "#/$defs/twoLanguages" },
+        "period": { "$ref": "#/$defs/twoLanguages" },
+        "limitations": { "$ref": "#/$defs/twoLanguages" }
+      }
+    },
+    "evidence": {
+      "description": "Where the figure came from.",
+      "type": "object",
+      "required": ["connector", "account", "business", "website", "fetched_at", "records", "query_hash", "merkle_root", "file_hash"],
+      "additionalProperties": false,
+      "properties": {
+        "connector": { "enum": ["manual", "stripe", "fixture"] },
+        "stripe_mode": { "enum": ["test", "live"] },
+        "access": { "enum": ["restricted_key", "stripe_app"] },
+        "account": { "description": "The source account, masked.", "anyOf": [{ "$ref": "#/$defs/text" }, { "type": "null" }] },
+        "business": { "description": "The name the source account gives itself.", "anyOf": [{ "$ref": "#/$defs/text" }, { "type": "null" }] },
+        "website": { "anyOf": [{ "$ref": "#/$defs/text" }, { "type": "null" }] },
+        "fetched_at": { "anyOf": [{ "$ref": "#/$defs/moment" }, { "type": "null" }] },
+        "records": { "anyOf": [{ "type": "integer", "minimum": 0 }, { "type": "null" }] },
+        "query_hash": { "anyOf": [{ "$ref": "#/$defs/hash" }, { "type": "null" }] },
+        "merkle_root": { "description": "Root over the line items of a snapshot.", "anyOf": [{ "$ref": "#/$defs/hash" }, { "type": "null" }] },
+        "merkle_scheme": { "const": "sha256-v2" },
+        "file_hash": { "description": "Fingerprint of a private supporting file.", "anyOf": [{ "$ref": "#/$defs/hash" }, { "type": "null" }] }
+      }
+    },
+    "signer": {
+      "type": "object",
+      "required": ["name", "signed_at", "domain"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "description": "Typed in by the person. Not compared with an ID.", "$ref": "#/$defs/text" },
+        "signed_at": { "$ref": "#/$defs/moment" },
+        "domain": { "description": "The domain of the account that signed.", "$ref": "#/$defs/domain" },
+        "statement_ref": { "type": "string", "pattern": "^[a-z][a-z0-9-]*@[1-9][0-9]*$" }
+      }
+    },
+    "payload": {
+      "description": "Everything that is signed.",
+      "type": "object",
+      "required": ["schema", "environment", "id", "version", "supersedes", "key_id", "issuer", "metric", "currency", "period", "definition", "definition_ref", "definition_hash", "tier", "check_type", "disclosure", "commitment", "evidence", "signers", "issued_at"],
+      "additionalProperties": false,
+      "properties": {
+        "schema": { "const": "receipts/v1" },
+        "environment": { "enum": ["production", "test", "demo"] },
+        "id": { "$ref": "#/$defs/id" },
+        "version": { "type": "integer", "minimum": 1 },
+        "supersedes": { "anyOf": [{ "$ref": "#/$defs/id" }, { "type": "null" }] },
+        "key_id": { "$ref": "#/$defs/keyId" },
+        "issuer": {
+          "type": "object",
+          "required": ["name", "domain", "slug", "verification"],
+          "additionalProperties": false,
+          "properties": {
+            "name": { "$ref": "#/$defs/text" },
+            "domain": { "$ref": "#/$defs/domain" },
+            "slug": { "$ref": "#/$defs/text" },
+            "verification": { "description": "How the domain was checked.", "enum": ["dns", "email", "demo"] }
+          }
+        },
+        "metric": { "$ref": "#/$defs/text" },
+        "currency": { "enum": ["EUR", "USD", "GBP", "CHF", "CAD", "AUD", "JPY", "COUNT"] },
+        "period": {
+          "type": "object",
+          "required": ["start", "end", "time_zone"],
+          "additionalProperties": false,
+          "properties": { "start": { "$ref": "#/$defs/day" }, "end": { "$ref": "#/$defs/day" }, "time_zone": { "const": "UTC" } }
+        },
+        "definition": { "$ref": "#/$defs/definition" },
+        "definition_ref": { "$ref": "#/$defs/text" },
+        "definition_hash": { "$ref": "#/$defs/hash" },
+        "tier": { "description": "1: receipts.pub computed the figure. 2: a person entered it.", "enum": [1, 2] },
+        "check_type": { "enum": ["snapshot", "rechecked", "self"] },
+        "disclosure": { "$ref": "#/$defs/disclosure" },
+        "commitment": { "anyOf": [{ "$ref": "#/$defs/hash" }, { "type": "null" }] },
+        "evidence": { "$ref": "#/$defs/evidence" },
+        "signers": { "type": "array", "minItems": 1, "maxItems": 2, "items": { "$ref": "#/$defs/signer" } },
+        "issued_at": { "$ref": "#/$defs/moment" }
+      }
+    },
+    "status": {
+      "description": "Not signed. Only counts when you have just fetched it from the website.",
+      "type": "object",
+      "required": ["state", "checked_at"],
+      "additionalProperties": false,
+      "properties": {
+        "state": { "enum": ["valid", "changed", "revoked", "superseded", "lost"] },
+        "checked_at": { "$ref": "#/$defs/moment" },
+        "issuer_unverified": { "const": true },
+        "relation": { "enum": ["below", "within", "above"] },
+        "since": { "$ref": "#/$defs/moment" },
+        "reason": { "$ref": "#/$defs/text" },
+        "next": { "$ref": "#/$defs/id" },
+        "current": { "$ref": "#/$defs/disclosure" }
+      }
+    }
+  }
+}
