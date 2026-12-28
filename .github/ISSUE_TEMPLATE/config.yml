@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: A security problem
+    url: https://github.com/receipts-pub/verify/blob/main/SECURITY.md
+    about: Please report it by email, not in public.
+  - name: A question about your receipt or account
+    url: https://receipts.pub/help
+    about: Help for issuers is on the website.
