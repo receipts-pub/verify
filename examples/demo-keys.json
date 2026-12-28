@@ -1,0 +1,20 @@
+{
+  "algorithm": "Ed25519",
+  "note": "DEMO keys. Anything signed with these keys contains simulated data and is not a real business figure.",
+  "keys": [
+    {
+      "key_id": "demo-examples-20261222",
+      "environment": "demo",
+      "spki": "MCowBQYDK2VwAyEACiT15AwsNOueESGpbdGqyM8P9b94PngmNdgF/h2MtPs=",
+      "active_from": "2026-12-22T20:43:01.165Z",
+      "retired_at": null
+    },
+    {
+      "key_id": "demo-examples-20261217",
+      "environment": "demo",
+      "spki": "MCowBQYDK2VwAyEAnwBUl8aXl7GEI9JvUzt65Vg3+O7xdiuOzz6a7QoC7B4=",
+      "active_from": "2026-12-17T13:19:13.271Z",
+      "retired_at": "2026-12-22T20:43:01.165Z"
+    }
+  ]
+}

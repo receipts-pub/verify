@@ -1,0 +1,99 @@
+{
+  "payload": {
+    "schema": "receipts/v1",
+    "environment": "demo",
+    "id": "7KM4X9P2A8",
+    "version": 1,
+    "supersedes": null,
+    "key_id": "demo-examples-20261222",
+    "issuer": {
+      "name": "Lindenblick Software",
+      "domain": "lindenblick.example",
+      "slug": "lindenblick-software",
+      "verification": "demo"
+    },
+    "metric": "mrr",
+    "currency": "EUR",
+    "period": {
+      "start": "2026-12-22",
+      "end": "2026-12-22",
+      "time_zone": "UTC"
+    },
+    "definition": {
+      "id": "mrr",
+      "version": 4,
+      "custom": false,
+      "name": {
+        "en": "Monthly recurring revenue",
+        "de": "Monatlich wiederkehrender Umsatz"
+      },
+      "description": {
+        "en": "Recurring subscription prices after recurring discounts, expressed as a monthly amount. A subscription counts once it has been paid for through Stripe.",
+        "de": "Wiederkehrende Abopreise nach wiederkehrenden Rabatten, auf einen Monat umgerechnet. Ein Abo zählt, sobald es über Stripe bezahlt wurde."
+      },
+      "formula": {
+        "en": "Sum (unit price × quantity less item discounts, then the subscription's discounts or, if it has none, the customer's) × interval factor ÷ interval count. Day 365/12, week 52/12, month 1, year 1/12. Round total half up.",
+        "de": "Summe (Preis × Menge abzüglich Positionsrabatte, dann Aborabatte oder, wenn das Abo keine hat, Kundenrabatt) × Faktor ÷ Intervallanzahl. Tag 365/12, Woche 52/12, Monat 1, Jahr 1/12. Summe kaufmännisch runden."
+      },
+      "inclusions": {
+        "en": "Active and past_due subscriptions, including scheduled cancellations, once at least one of their invoices above zero has been paid through Stripe.",
+        "de": "Aktive und überfällige Abos einschließlich vorgemerkter Kündigungen, sobald mindestens eine ihrer Rechnungen über null über Stripe bezahlt wurde."
+      },
+      "exclusions": {
+        "en": "Subscriptions nobody has paid for through Stripe, even if an invoice was marked as paid elsewhere; trials; paused, unpaid, incomplete and canceled subscriptions; subscriptions whose payment collection is paused; tax; usage-based prices; one-time coupons.",
+        "de": "Abos, die niemand über Stripe bezahlt hat, auch wenn eine Rechnung als anderweitig bezahlt markiert wurde; Testphasen; pausierte, unbezahlte, unvollständige und beendete Abos; Abos mit ausgesetztem Zahlungseinzug; Steuern; nutzungsbasierte Preise; Einmalrabatte."
+      },
+      "scope": {
+        "en": "Covers only payments processed through this Stripe account.",
+        "de": "Umfasst nur über dieses Stripe-Konto abgewickelte Zahlungen."
+      },
+      "fx": {
+        "en": "Selected currency only. No FX.",
+        "de": "Nur ausgewählte Währung. Keine Umrechnung."
+      },
+      "period": {
+        "en": "Snapshot at fetch time, UTC.",
+        "de": "Momentaufnahme beim Abruf, UTC."
+      },
+      "limitations": {
+        "en": "Excludes metered usage. An amount-off coupon that also covers usage-based prices is taken entirely from the fixed prices, which can understate MRR. Past-due amounts may never be collected. One payment is enough, and later refunds are not considered. This is a snapshot, not a payment history.",
+        "de": "Ohne nutzungsabhängige Preise. Ein Festbetragsrabatt, der auch nutzungsbasierte Preise umfasst, wird ganz von den festen Preisen abgezogen und kann den MRR zu niedrig ausweisen. Überfällige Beträge können ausfallen. Eine Zahlung genügt, spätere Erstattungen bleiben unberücksichtigt. Momentaufnahme ohne Zahlungshistorie."
+      }
+    },
+    "definition_ref": "mrr@4",
+    "definition_hash": "a8a668a5eb0118d26f5ffeb8466a70a028a67f1741e91f3a20e15432aa406e54",
+    "tier": 1,
+    "check_type": "snapshot",
+    "disclosure": {
+      "mode": "exact",
+      "value": "12400000"
+    },
+    "commitment": null,
+    "evidence": {
+      "connector": "fixture",
+      "account": "acct_••••0012",
+      "business": "Lindenblick Software",
+      "website": "lindenblick.example",
+      "fetched_at": "2026-12-22T20:43:01.165Z",
+      "records": 1,
+      "query_hash": "169670964e0cac929a72513c2999708e48f6c41d9c7f66b9ac9412e5fcee094d",
+      "merkle_root": "be70f7dae0d3024a779432af029c63e82644ee589d5eb07c22f7a266549e3b9b",
+      "file_hash": null
+    },
+    "signers": [
+      {
+        "name": "Jonas Hartmann",
+        "signed_at": "2026-12-22T20:43:01.165Z",
+        "domain": "lindenblick.example",
+        "statement_ref": "publish@1"
+      }
+    ],
+    "issued_at": "2026-12-22T20:43:01.165Z"
+  },
+  "signature": "KKKD1ot/rRPzZVdKwX1q/sda6wcvFftkq9AzZ9FoCQbGE8ewHries+wKqtoGk4bCU/4pFjLHQWAI8mE0HgyUCw==",
+  "key_id": "demo-examples-20261222",
+  "status": {
+    "state": "valid",
+    "checked_at": "2026-12-22T20:43:01.165Z"
+  }
+}
