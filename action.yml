@@ -1,0 +1,28 @@
+name: Check a receipt from receipts.pub
+description: Fails when a signed receipt no longer holds, for example the one behind the revenue badge in your README.
+author: receipts.pub
+branding:
+  icon: file-text
+  color: blue
+inputs:
+  receipt:
+    description: Link to the receipt, or its id.
+    required: true
+  allow-demo:
+    description: Also accept demo and test receipts, whose figures are made up.
+    default: 'false'
+  origin:
+    description: The website whose receipts and keys you trust.
+    default: https://receipts.pub
+outputs:
+  figure:
+    description: The figure as disclosed, for example "At least €100,000".
+  trust:
+    description: verified, self-attested, demo or test.
+  state:
+    description: valid, changed, revoked, superseded, lost or unknown.
+  current:
+    description: true if the signature holds and the receipt is valid today.
+runs:
+  using: node24
+  main: action.mjs

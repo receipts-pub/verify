@@ -1,0 +1,40 @@
+{
+  "name": "receipts-pub",
+  "version": "1.0.0",
+  "description": "Checks a signed receipt from receipts.pub on your own computer. No dependencies.",
+  "keywords": [
+    "receipts.pub",
+    "mrr",
+    "revenue",
+    "verification",
+    "ed25519",
+    "rfc8785",
+    "jcs",
+    "signed"
+  ],
+  "homepage": "https://receipts.pub/verify",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/receipts-pub/verify.git"
+  },
+  "bugs": "https://github.com/receipts-pub/verify/issues",
+  "license": "MIT",
+  "author": "receipts.pub <hello@receipts.pub>",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "bin": {
+    "receipts-verify": "cli.mjs"
+  },
+  "exports": "./verify.mjs",
+  "files": [
+    "verify.mjs",
+    "report.mjs",
+    "cli.mjs",
+    "docs"
+  ],
+  "scripts": {
+    "test": "node --test \"test/*.test.mjs\""
+  }
+}
